@@ -119,6 +119,30 @@ Type Sname of Save File: HELLO
 
 This will produce an executable file called TS HELLO.
 
+### Binary Data: GC-DUMP and GC-READ
+
+`GC-DUMP` writes a Muddle object in binary form to a channel opened
+for `"PRINTB"`, and `GC-READ` reads it back from a `"READB"` channel.
+Infocom's ZAP assembler writes its story files this way, and ZIP uses
+both for SAVE and RESTORE.
+
+```
+:mdl
+MUDDLE 56 IN OPERATION.
+LISTENING-AT-LEVEL 1 PROCESS 1
+<PROG ((C <OPEN "PRINTB" "DATA GCDUMP">)) <GC-DUMP [1 "two" (3 4.5) ![6 7!]] .C> <CLOSE .C> T>$
+T
+<PROG ((C <OPEN "READB" "DATA GCDUMP">) X) <SET X <GC-READ .C>> <CLOSE .C> .X>$
+[1 "two" (3 4.5) ![6 7!]]
+```
+
+While dumping, Muddle makes its pages read-only and copies a page when
+it is written to.  It gets the page from the `.MPVA` user variable,
+which holds the page boundary on a KA10, but the exact faulting address
+on a KL10 or KS10.  Muddle 54 and 56 round it down to the page.
+`:mud55` exists only as a binary and lacks that rounding: on a KL10 or
+KS10 its `GC-DUMP` crashes or writes wrong data.
+
 ### More Information
 
 For more information, see these documents:
