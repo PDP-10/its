@@ -140,8 +140,8 @@ While dumping, Muddle makes its pages read-only and copies a page when
 it is written to.  It gets the page from the `.MPVA` user variable,
 which holds the page boundary on a KA10, but the exact faulting address
 on a KL10 or KS10.  Muddle 54 and 56 round it down to the page.
-`:mud55` exists only as a binary and lacks that rounding: on a KL10 or
-KS10 its `GC-DUMP` crashes or writes wrong data.
+Muddle 55 exists only as a binary, so the build patches it the same way
+(`build/muddle.tcl`).
 
 ### More Information
 
