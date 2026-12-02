@@ -45,6 +45,21 @@ midas "sys3; ts combat" "sysen3; combat" {
 
 midas "sys3; ts pick" "sysen2; pick"
 
+# Muddle 55 exists only as a binary.  Fix GC-DUMP/PURIFY on KL10/KS10 the
+# same way as in the Muddle 54 and 56 sources (INTERR, GCPWRT): round the
+# .MPVA address down to its page.  The dead MOVE A,TSAVA makes room: the
+# SOS and .SUSET move up one word each, copied with $2Q while going up with
+# ^, so nothing else moves.  On a KA10 the TRZ changes nothing.  The patch
+# unpures the page, so make it pure again before dumping.
+purify mud55 "mudsav; ts mud55" {
+    respond "*" "gcpwrt+11/"
+    respond "CLUNQ+76" "andcmi a,1777^"
+    respond "TSINTR" "\0332q^"
+    respond "TSAVA" "\0332q\r"
+    respond "\n" ":corblk pure .\r"
+    respond "*" ":pdump mudsav; ts mud55\r"
+}
+
 make_link "sys1;ts mud55" "mudsav;ts mud55"
 
 #Build Muddle PCOMP compiler.
